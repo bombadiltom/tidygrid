@@ -12,6 +12,7 @@ Window Tidy, so keep it small: no features beyond what the README lists unless a
   - `LayoutPanel.swift`: the pop-up icon panel, its placement (incl. Follow Mouse), hit testing, drop preview
   - `AX.swift`: Accessibility helpers and `NSScreen` coordinate conversion
   - `Settings.swift`: `GridLayout`, `Prefs` (one JSON blob in UserDefaults), default layouts and their migration
+  - `Arrangements.swift`: saved window arrangements (capture all windows, restore matched by app and title)
   - `SettingsView.swift`, `Views.swift`, `QuickLayout.swift`, `HotKeys.swift` (Carbon hot keys), `SelfTest.swift`
 - `Resources/Info.plist`: bundle id `de.idiotentruppe.tidygrid` (until 1.1: `app.tidygrid.TidyGrid`, settings are migrated from it); `CFBundleShortVersionString` is the release version
 - `build.sh`: the only build entry point (SwiftPM + manual .app bundle); `scripts/make-icon.swift` makes `AppIcon.icns`
@@ -58,6 +59,7 @@ pkill -x TidyGrid; open -a /Applications/TidyGrid.app --args --self-test com.app
 sleep 25 && cat ~/Library/Logs/TidyGrid-selftest.log   # the app keeps running normally afterwards
 ```
 
-It runs the window through every layout on every screen and logs wanted vs. actual frames. Expected
+It runs the window through every layout on every screen, then saves and restores an arrangement of all open
+windows (they end up where they were), and logs wanted vs. actual frames. Expected
 "failures": Finder cannot get narrower than 520 pt, so thirds on a small screen are a few points off.
 Drag interaction itself cannot be automated from the shell; ask the user to try it.

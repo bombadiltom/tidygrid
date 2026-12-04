@@ -10,6 +10,10 @@ drag any window by its title bar, a row of layout icons pops up, drop the window
 - **Quick Layout** (⌃⌥Space or the menu): drag across a grid to place the active window once, without saving a layout.
 - **Move Active Window to This Screen**: rescues windows stuck on a disconnected display.
 - **Shortcuts** (optional): ⌃⌥⌘1–9 apply the first nine layouts.
+- **Arrangements**: "Save Arrangement…" in the menu stores the position of every open window under a name
+  (Home, Office, …), "Restore Arrangement" puts them back. Windows are matched by app and title. Apps that
+  aren't running and minimized or full screen windows are skipped. A window whose screen is gone is scaled onto
+  the main screen.
 
 TidyGrid needs Accessibility access (System Settings → Privacy & Security → Accessibility).
 
@@ -48,6 +52,6 @@ permission survives rebuilds and switching between Homebrew and local builds.
 pkill -x TidyGrid; open -a /Applications/TidyGrid.app --args --self-test com.apple.finder
 ```
 
-moves Finder's front window through every layout on every screen and writes wanted vs. actual frames to
-`~/Library/Logs/TidyGrid-selftest.log`. Launch it with `open` so macOS checks TidyGrid's Accessibility access,
+moves Finder's front window through every layout on every screen, then saves and restores an arrangement of all
+open windows, and writes wanted vs. actual frames to `~/Library/Logs/TidyGrid-selftest.log`. Launch it with `open` so macOS checks TidyGrid's Accessibility access,
 not the terminal's.

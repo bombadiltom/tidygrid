@@ -74,6 +74,23 @@ enum AX {
         return element(axApp, kAXFocusedWindowAttribute) ?? element(axApp, kAXMainWindowAttribute)
     }
 
+    /// The app's normal windows, front to back: no panels, sheets, minimized or full screen windows.
+    static func windows(pid: pid_t) -> [AXUIElement] {
+        let app = AXUIElementCreateApplication(pid)
+        // A hung app must not stall the menu for the default six seconds.
+        AXUIElementSetMessagingTimeout(app, 0.5)
+        guard let list = value(app, kAXWindowsAttribute) as? [AXUIElement] else { return [] }
+        return list.filter { w in
+            (value(w, kAXSubroleAttribute) as? String) == kAXStandardWindowSubrole as String
+                && (value(w, kAXMinimizedAttribute) as? Bool) != true
+                && (value(w, "AXFullScreen") as? Bool) != true
+        }
+    }
+
+    static func title(_ w: AXUIElement) -> String {
+        value(w, kAXTitleAttribute) as? String ?? ""
+    }
+
     // MARK: Geometry
 
     static func position(_ w: AXUIElement) -> CGPoint? {

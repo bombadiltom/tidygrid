@@ -70,6 +70,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(quick)
         menu.addItem(item("Move Active Window to This Screen", #selector(moveToMouseScreen)))
         menu.addItem(.separator())
+        let saved = AppSettings.shared.prefs.arrangements
+        if !saved.isEmpty {
+            menu.addItem(submenu("Restore Arrangement", saved, #selector(restoreArrangement(_:))))
+        }
+        menu.addItem(item("Save Arrangement…", #selector(saveArrangement)))
+        if !saved.isEmpty {
+            menu.addItem(submenu("Delete Arrangement", saved, #selector(deleteArrangement(_:))))
+        }
+        menu.addItem(.separator())
         let settings = item("Settings…", #selector(showSettings))
         settings.keyEquivalent = ","
         menu.addItem(settings)
@@ -81,6 +90,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let i = NSMenuItem(title: title, action: action, keyEquivalent: "")
         i.target = self
         return i
+    }
+
+    private func submenu(_ title: String, _ arrangements: [WindowArrangement], _ action: Selector) -> NSMenuItem {
+        let parent = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        let sub = NSMenu()
+        for a in arrangements {
+            let i = item(a.name, action)
+            i.representedObject = a.id
+            sub.addItem(i)
+        }
+        parent.submenu = sub
+        return parent
     }
 
     @objc private func grantAccess() {
@@ -101,6 +122,70 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let size = CGSize(width: min(frame.width, vis.width), height: min(frame.height, vis.height))
         let origin = CGPoint(x: (vis.midX - size.width / 2).rounded(), y: (vis.midY - size.height / 2).rounded())
         AX.setFrame(w, CGRect(origin: origin, size: size))
+    }
+
+    // MARK: Arrangements
+
+    private func arrangement(for sender: NSMenuItem) -> WindowArrangement? {
+        guard let id = sender.representedObject as? UUID else { return nil }
+        return AppSettings.shared.prefs.arrangements.first { $0.id == id }
+    }
+
+    @objc private func restoreArrangement(_ sender: NSMenuItem) {
+        guard AX.isTrusted, let a = arrangement(for: sender), Arrangements.restore(a) > 0 else {
+            NSSound.beep()
+            return
+        }
+    }
+
+    /// Saves all window positions under a new name, or replaces the arrangement with that name.
+    @objc private func saveArrangement() {
+        let windows = AX.isTrusted ? Arrangements.capture() : []
+        guard !windows.isEmpty else { NSSound.beep(); return }
+        let previous = NSWorkspace.shared.frontmostApplication
+        defer { previous?.activate(options: []) }
+
+        let names = AppSettings.shared.prefs.arrangements.map(\.name)
+        let field = NSComboBox(frame: NSRect(x: 0, y: 0, width: 260, height: 26))
+        field.addItems(withObjectValues: names)
+        field.completes = true
+        field.placeholderString = "Home, Office, …"
+        let alert = NSAlert()
+        alert.messageText = "Save Arrangement"
+        alert.informativeText = "Saves the position of all \(windows.count) open windows under a name. "
+            + "Choose an existing name to replace it."
+        alert.accessoryView = field
+        alert.addButton(withTitle: "Save")
+        alert.addButton(withTitle: "Cancel")
+        alert.window.initialFirstResponder = field
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        let name = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { NSSound.beep(); return }
+
+        var list = AppSettings.shared.prefs.arrangements
+        if let i = list.firstIndex(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
+            list[i].name = name
+            list[i].windows = windows
+        } else {
+            list.append(WindowArrangement(name: name, windows: windows))
+            list.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        }
+        AppSettings.shared.prefs.arrangements = list
+    }
+
+    @objc private func deleteArrangement(_ sender: NSMenuItem) {
+        guard let a = arrangement(for: sender) else { return }
+        let previous = NSWorkspace.shared.frontmostApplication
+        defer { previous?.activate(options: []) }
+        let alert = NSAlert()
+        alert.messageText = "Delete “\(a.name)”?"
+        alert.informativeText = "The saved window positions are removed. Your windows stay where they are."
+        alert.addButton(withTitle: "Delete")
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        AppSettings.shared.prefs.arrangements.removeAll { $0.id == a.id }
     }
 
     @objc private func showSettings() {

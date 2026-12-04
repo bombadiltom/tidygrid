@@ -140,6 +140,7 @@ struct Prefs: Codable, Equatable {
     var quickColumns: Int = 6
     var quickRows: Int = 4
     var layoutShortcuts: Bool = false
+    var arrangements: [WindowArrangement] = []
     /// Bumped when new default layouts ship, so they are merged into saved settings once.
     var defaultsVersion: Int = Prefs.currentDefaultsVersion
 
@@ -159,6 +160,7 @@ struct Prefs: Codable, Equatable {
         quickColumns = try c.decodeIfPresent(Int.self, forKey: .quickColumns) ?? d.quickColumns
         quickRows = try c.decodeIfPresent(Int.self, forKey: .quickRows) ?? d.quickRows
         layoutShortcuts = try c.decodeIfPresent(Bool.self, forKey: .layoutShortcuts) ?? d.layoutShortcuts
+        arrangements = try c.decodeIfPresent([WindowArrangement].self, forKey: .arrangements) ?? d.arrangements
         defaultsVersion = try c.decodeIfPresent(Int.self, forKey: .defaultsVersion) ?? 1
     }
 
