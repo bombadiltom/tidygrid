@@ -55,3 +55,7 @@ pkill -x TidyGrid; open -a /Applications/TidyGrid.app --args --self-test com.app
 moves Finder's front window through every layout on every screen, then saves and restores an arrangement of all
 open windows, and writes wanted vs. actual frames to `~/Library/Logs/TidyGrid-selftest.log`. Launch it with `open` so macOS checks TidyGrid's Accessibility access,
 not the terminal's.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
