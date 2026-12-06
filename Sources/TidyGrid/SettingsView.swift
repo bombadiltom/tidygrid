@@ -172,6 +172,14 @@ private struct GeneralTab: View {
             if #available(macOS 13.0, *) {
                 Section { OpenAtLoginToggle() }
             }
+
+            Section("Support TidyGrid") {
+                Text("TidyGrid is free. If it saves you time, you can buy me a coffee.")
+                HStack(spacing: 16) {
+                    Link("Buy Me a Coffee", destination: URL(string: "https://buymeacoffee.com/idiotentruppe")!)
+                    Link("PayPal", destination: URL(string: "https://paypal.me/idiotentruppe")!)
+                }
+            }
         }
         .groupedFormStyle()
         .onReceive(timer) { _ in trusted = AX.isTrusted }
